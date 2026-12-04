@@ -1,4 +1,84 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CampusConnect | College Enquiry</title><link rel="stylesheet" href="{{ url_for('static', filename='chatbot.css') }}"></head>
-<body><main class="shell"><header><div class="logo">CC</div><div><h1>CampusConnect</h1><p>Rajshree Institute of Management and Technology, Bareilly</p></div><a class="admin" href="/admin/login">Admin</a></header>
-<section class="chat"><div class="welcome"><h2>Welcome! 👋</h2><p>I'm your college enquiry assistant. What would you like to know?</p><div class="suggestions"><button>Admission process</button><button>Courses offered</button><button>Scholarships</button><button>Placement support</button></div></div><div id="messages" aria-live="polite"></div></section>
-<form id="chat-form"><input id="message" maxlength="1000" placeholder="Type your question..." autocomplete="off" required><button type="submit">Send</button></form><button id="clear" class="clear">Clear conversation</button><footer>CampusConnect · Verify official college information with the institute.</footer></main><script src="{{ url_for('static', filename='chatbot.js') }}"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f3ff">
+  <title>CampusConnect | College Enquiry Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='chatbot.css') }}">
+</head>
+<body>
+  <div class="page-glow page-glow-one"></div>
+  <div class="page-glow page-glow-two"></div>
+  <main class="site-shell">
+    <nav class="topbar">
+      <a class="brand" href="/" aria-label="CampusConnect home">
+        <span class="brand-mark">CC</span>
+        <span class="brand-copy"><strong>CampusConnect</strong><small>YOUR CAMPUS, CONNECTED</small></span>
+      </a>
+      <a class="admin-link" href="{{ url_for('admin_login') }}"><span class="admin-link-dot"></span> Admin portal <span aria-hidden="true">↗</span></a>
+    </nav>
+
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="eyebrow-spark">✦</span> THE COLLEGE ENQUIRY ASSISTANT</div>
+        <h1>Every answer.<br><span>One conversation.</span></h1>
+        <p class="hero-description">Your friendly starting point for college information. Ask about admissions, courses, campus life and more.</p>
+        <div class="hero-trust"><span class="trust-icon">✧</span><span>Simple questions. Helpful guidance. All in one place.</span></div>
+      </div>
+      <aside class="assistant-card">
+        <div class="assistant-card-top"><span class="assistant-label">YOUR ASSISTANT</span><span class="online-pill"><i></i> Online</span></div>
+        <div class="assistant-avatar-wrap"><div class="assistant-avatar"><span>✦</span></div><span class="avatar-orbit orbit-a"></span><span class="avatar-orbit orbit-b"></span></div>
+        <h2>College Enquiry<br>Assistant</h2>
+        <p>Here to help you find your way around college life.</p>
+        <div class="assistant-card-foot"><span class="mini-shield">✓</span> CampusConnect support</div>
+      </aside>
+    </section>
+
+    <section class="institution-strip">
+      <div class="institution-icon">⌂</div>
+      <div><strong>Rajshree Institute of Management and Technology</strong><span>Bareilly, Uttar Pradesh</span></div>
+      <span class="institution-tag">CAMPUS INFORMATION</span>
+    </section>
+
+    <section class="enquiry-section">
+      <div class="section-heading"><div><span class="section-kicker">EXPLORE CAMPUS</span><h2>What would you like to know?</h2></div><span class="section-note">Choose a topic to get started</span></div>
+      <div class="category-grid">
+        <button class="category-card category-lavender" type="button" data-question="How can I apply for admission?"><span class="category-icon">↗</span><span><strong>Admissions</strong><small>Application & eligibility</small></span><span class="category-arrow">→</span></button>
+        <button class="category-card category-blue" type="button" data-question="What courses do you offer?"><span class="category-icon">▤</span><span><strong>Courses</strong><small>Programs & study options</small></span><span class="category-arrow">→</span></button>
+        <button class="category-card category-peach" type="button" data-question="Tell me about fees and scholarships."><span class="category-icon">₹</span><span><strong>Fees & Scholarships</strong><small>Costs & financial support</small></span><span class="category-arrow">→</span></button>
+        <button class="category-card category-mint" type="button" data-question="What placement and internship support is available?"><span class="category-icon">✧</span><span><strong>Placements</strong><small>Career & internship support</small></span><span class="category-arrow">→</span></button>
+        <button class="category-card category-sky" type="button" data-question="What campus facilities are available?"><span class="category-icon">⌂</span><span><strong>Campus Facilities</strong><small>Library, hostel & more</small></span><span class="category-arrow">→</span></button>
+      </div>
+    </section>
+
+    <section class="chat-panel" aria-label="Chat with CampusConnect">
+      <div class="chat-panel-head">
+        <div class="chat-heading-avatar">✦</div>
+        <div class="chat-heading-copy"><strong>CampusConnect Assistant</strong><span><i class="status-dot"></i> Ready to help you</span></div>
+        <button id="clear" class="clear-button" type="button" title="Clear conversation"><span>↻</span> <span class="clear-label">New chat</span></button>
+      </div>
+      <div class="chat-content">
+        <div class="welcome-message" id="welcome-message">
+          <div class="welcome-avatar">✦</div>
+          <div class="welcome-bubble"><strong>Hello! Welcome to CampusConnect 👋</strong><p>I'm your college enquiry assistant. Ask me anything about the institute, or choose one of the topics above to begin.</p><span class="message-time">JUST NOW</span></div>
+        </div>
+        <div id="messages" aria-live="polite" aria-relevant="additions text"></div>
+      </div>
+      <form id="chat-form" class="composer">
+        <label class="sr-only" for="message">Type your question</label>
+        <span class="composer-spark">✧</span>
+        <input id="message" name="message" maxlength="1000" placeholder="Ask anything about your college..." autocomplete="off" required>
+        <button type="submit" aria-label="Send message" class="send-button"><span>Send</span><b>↑</b></button>
+      </form>
+      <div class="composer-hint"><span>✦</span> CampusConnect can make mistakes. Please verify important details with the institute.</div>
+    </section>
+
+    <footer class="site-footer"><a class="footer-brand" href="/">CampusConnect</a><span>Rajshree Institute of Management and Technology · Bareilly</span><span class="footer-credit">A smarter way to stay connected.</span></footer>
+  </main>
+  <script src="{{ url_for('static', filename='chatbot.js') }}" defer></script>
+</body>
+</html>

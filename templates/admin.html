@@ -1,4 +1,67 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CampusConnect Admin</title><link rel="stylesheet" href="{{ url_for('static', filename='chatbot.css') }}"></head><body><main class="shell"><header><div class="logo">CC</div><div><h1>CampusConnect Admin</h1><p>FAQ management</p></div><a class="admin" href="/">Chatbot</a></header>
-{% with messages = get_flashed_messages() %}{% for message in messages %}<p class="notice">{{ message }}</p>{% endfor %}{% endwith %}
-{% if not logged_in %}<form method="post" action="/admin/login" class="adminform"><h2>Admin login</h2><input name="username" placeholder="Username" required><input type="password" name="password" placeholder="Password" required><button>Sign in</button></form>
-{% else %}<p>Chat records: {{ total }} · <a href="/admin/logout">Log out</a></p><form method="post" action="/admin/faq" class="adminform"><h2>Add FAQ</h2><input name="question" placeholder="Question" required><textarea name="answer" placeholder="Answer" required></textarea><button>Add FAQ</button></form><h2>Existing FAQs</h2>{% for faq in faqs %}<article class="faq"><b>{{ faq['question'] }}</b><p>{{ faq['answer'] }}</p>{% if faq['is_sample'] %}<small>Sample answer — verify before use</small>{% endif %}<form method="post" action="/admin/faq/delete/{{ faq['id'] }}"><button class="danger">Delete</button></form></article>{% endfor %}{% endif %}</main></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f3ff">
+  <title>CampusConnect | Admin Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='chatbot.css') }}">
+</head>
+<body class="admin-page">
+  <div class="page-glow page-glow-one"></div><div class="page-glow page-glow-two"></div>
+  <main class="site-shell admin-shell">
+    <nav class="topbar">
+      <a class="brand" href="/"><span class="brand-mark">CC</span><span class="brand-copy"><strong>CampusConnect</strong><small>ADMINISTRATION</small></span></a>
+      <a class="admin-link" href="{{ url_for('home') }}">← Back to chatbot</a>
+    </nav>
+    {% with messages = get_flashed_messages() %}
+      {% for message in messages %}<div class="notice" role="alert"><span>!</span>{{ message }}</div>{% endfor %}
+    {% endwith %}
+
+    {% if not logged_in %}
+      <section class="login-layout">
+        <div class="login-intro"><span class="section-kicker">SECURE WORKSPACE</span><h1>Welcome back,<br><span>administrator.</span></h1><p>Sign in to manage the questions and answers that help students navigate campus life.</p><div class="login-feature"><span>✦</span><div><strong>Keep information helpful</strong><small>Maintain the college FAQ knowledge base.</small></div></div></div>
+        <form method="post" action="{{ url_for('admin_login_post') }}" class="admin-form login-card">
+          <div class="login-card-icon">✦</div><span class="section-kicker">CAMPUSCONNECT ADMIN</span><h2>Sign in to your account</h2><p class="form-subtitle">Enter your administrator credentials to continue.</p>
+          <label for="username">Username</label><input id="username" name="username" placeholder="Enter username" autocomplete="username" required>
+          <label for="password">Password</label><input id="password" type="password" name="password" placeholder="Enter password" autocomplete="current-password" required>
+          <button type="submit" class="primary-button">Sign in <span>→</span></button>
+          <p class="secure-note">🔒 Your admin session is protected.</p>
+        </form>
+      </section>
+    {% else %}
+      <section class="dashboard-heading"><div><span class="section-kicker">OVERVIEW</span><h1>Admin dashboard</h1><p>Manage the information shared by your CampusConnect assistant.</p></div><a class="logout-button" href="{{ url_for('admin_logout') }}">Log out ↗</a></section>
+      <section class="stats-grid"><article class="stat-card"><span class="stat-icon stat-purple">✉</span><span class="stat-label">CHAT RECORDS</span><strong>{{ total }}</strong><small>Total recorded conversations</small></article><article class="stat-card"><span class="stat-icon stat-blue">▤</span><span class="stat-label">FAQ ENTRIES</span><strong>{{ faqs|length }}</strong><small>Questions in your knowledge base</small></article><article class="stat-card"><span class="stat-icon stat-green">✦</span><span class="stat-label">ASSISTANT STATUS</span><strong class="status-word">Active</strong><small>Ready to answer student queries</small></article></section>
+      <section class="admin-content-grid">
+        <form method="post" action="{{ url_for('save_faq') }}" class="admin-form add-faq-card">
+          <div class="card-heading"><span class="card-heading-icon">＋</span><div><h2>Add a new FAQ</h2><p>Give the assistant another helpful answer.</p></div></div>
+          <label for="question">Student question</label><input id="question" name="question" maxlength="500" placeholder="e.g. What documents are needed for admission?" required>
+          <label for="answer">Answer</label><textarea id="answer" name="answer" maxlength="2000" rows="5" placeholder="Write a clear, accurate answer..." required></textarea>
+          <button type="submit" class="primary-button">Save FAQ <span>→</span></button>
+          <p class="form-footnote">Only add information verified by the institute.</p>
+        </form>
+        <aside class="admin-tip-card"><span class="tip-star">✦</span><h3>Keep answers accurate</h3><p>Students may rely on these answers when making important decisions. Confirm fees, dates, eligibility and policies with the appropriate college department before publishing.</p><span class="tip-line"></span><small>CONTENT QUALITY REMINDER</small></aside>
+      </section>
+      <section class="faq-section">
+        <div class="faq-section-heading"><div><span class="section-kicker">KNOWLEDGE BASE</span><h2>Existing FAQs</h2><p>Review and maintain your assistant's answers.</p></div><span class="faq-count">{{ faqs|length }} ENTRIES</span></div>
+        {% if faqs %}
+          <div class="faq-list">
+          {% for faq in faqs %}
+            <article class="faq-item">
+              <div class="faq-item-main"><div class="faq-number">{{ loop.index }}</div><div class="faq-copy"><h3>{{ faq['question'] }}</h3><p>{{ faq['answer'] }}</p>{% if faq['is_sample'] %}<span class="sample-label">Sample answer · verify before use</span>{% endif %}</div></div>
+              <form method="post" action="{{ url_for('delete_faq', faq_id=faq['id']) }}" onsubmit="return confirm('Delete this FAQ?');"><button type="submit" class="delete-button" aria-label="Delete FAQ">Delete</button></form>
+            </article>
+          {% endfor %}
+          </div>
+        {% else %}
+          <div class="empty-state"><span>✧</span><strong>No FAQs yet</strong><p>Add your first verified question and answer using the form above.</p></div>
+        {% endif %}
+      </section>
+    {% endif %}
+    <footer class="site-footer admin-footer"><a class="footer-brand" href="/">CampusConnect</a><span>Rajshree Institute of Management and Technology · Bareilly</span><span class="footer-credit">Administrator workspace</span></footer>
+  </main>
+</body>
+</html>
