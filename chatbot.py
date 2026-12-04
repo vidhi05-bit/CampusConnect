@@ -56,8 +56,8 @@ def get_answer(message, db_path):
         )
 
         if not is_sample and score > best_score:
-    best_score = score
-    best_answer = answer
+            best_score = score
+            best_answer = answer
 
     # Return a sufficiently strong FAQ match first.
     if best_score >= 0.42 and best_answer:
